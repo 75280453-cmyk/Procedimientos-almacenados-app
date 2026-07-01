@@ -388,3 +388,65 @@ BEGIN
     ORDER BY nombre
 END
 GO
+GO
+
+-- =========================================================
+-- Arreglar INSERTS
+-- =========================================================
+
+ALTER PROCEDURE sp_especialidad_insertar
+    @idespecialidad VARCHAR(10),
+    @nombre VARCHAR(100),
+    @descripcion VARCHAR(250),
+    @area VARCHAR(80)
+AS
+BEGIN
+    INSERT INTO especialidades (idespecialidad, nombre, descripcion, area)
+    VALUES(@idespecialidad, @nombre, @descripcion, @area)
+END
+GO
+
+ALTER PROCEDURE sp_medico_insertar
+    @idmedico VARCHAR(10),
+    @nombre VARCHAR(100),
+    @direccion VARCHAR(150),
+    @telefono VARCHAR(15),
+    @email VARCHAR(100),
+    @cmp VARCHAR(20),
+    @idespecialidad VARCHAR(10)
+AS
+BEGIN
+    INSERT INTO medicos (idmedico, nombre, direccion, telefono, email, cmp, idespecialidad)
+    VALUES(@idmedico, @nombre, @direccion, @telefono, @email, @cmp, @idespecialidad)
+END
+GO
+
+ALTER PROCEDURE sp_paciente_insertar
+    @idpaciente VARCHAR(10),
+    @nombre VARCHAR(100),
+    @direccion VARCHAR(150),
+    @telefono VARCHAR(15),
+    @email VARCHAR(100),
+    @fecha_nacimiento DATE,
+    @tipo_paciente VARCHAR(20)
+AS
+BEGIN
+    INSERT INTO pacientes (idpaciente, nombre, direccion, telefono, email, fecha_nacimiento, tipo_paciente)
+    VALUES(@idpaciente, @nombre, @direccion, @telefono, @email, @fecha_nacimiento, @tipo_paciente)
+END
+GO
+
+ALTER PROCEDURE sp_sede_insertar
+    @idsede VARCHAR(10),
+    @nombre VARCHAR(100),
+    @direccion VARCHAR(150),
+    @telefono VARCHAR(15),
+    @email VARCHAR(100),
+    @distrito VARCHAR(80),
+    @ciudad VARCHAR(80)
+AS
+BEGIN
+    INSERT INTO sedes (idsede, nombre, direccion, telefono, email, distrito, ciudad)
+    VALUES(@idsede, @nombre, @direccion, @telefono, @email, @distrito, @ciudad)
+END
+GO
