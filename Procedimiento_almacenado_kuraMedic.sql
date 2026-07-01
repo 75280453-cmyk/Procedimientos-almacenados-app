@@ -388,6 +388,224 @@ BEGIN
     ORDER BY nombre
 END
 GO
+
+-- =========================================================
+-- 5. BAJA LOGICA (estado + fecha) - agregar a las 4 tablas
+-- =========================================================
+-- Ejecutar esta seccion UNA sola vez. Agrega:
+--   estado         -> 'ACTIVO' / 'INACTIVO'
+--   fecha_registro -> fecha de alta (se llena sola al insertar)
+--   fecha_baja     -> fecha en que se dio de baja (NULL si sigue activo)
+
+ALTER TABLE especialidades ADD
+    estado          VARCHAR(10)  NOT NULL DEFAULT 'ACTIVO',
+    fecha_registro  DATETIME     NOT NULL DEFAULT GETDATE(),
+    fecha_baja      DATETIME     NULL;
+GO
+
+ALTER TABLE medicos ADD
+    estado          VARCHAR(10)  NOT NULL DEFAULT 'ACTIVO',
+    fecha_registro  DATETIME     NOT NULL DEFAULT GETDATE(),
+    fecha_baja      DATETIME     NULL;
+GO
+
+ALTER TABLE pacientes ADD
+    estado          VARCHAR(10)  NOT NULL DEFAULT 'ACTIVO',
+    fecha_registro  DATETIME     NOT NULL DEFAULT GETDATE(),
+    fecha_baja      DATETIME     NULL;
+GO
+
+ALTER TABLE sedes ADD
+    estado          VARCHAR(10)  NOT NULL DEFAULT 'ACTIVO',
+    fecha_registro  DATETIME     NOT NULL DEFAULT GETDATE(),
+    fecha_baja      DATETIME     NULL;
+GO
+
+
+-- =========================================================
+-- 5.1 ESPECIALIDADES - baja logica y filtros
+-- =========================================================
+
+-- Dar de baja (ej: especialidad que la clinica dejo de ofrecer)
+CREATE PROCEDURE sp_especialidad_dar_baja
+    @idespecialidad VARCHAR(10)
+AS
+BEGIN
+    UPDATE especialidades
+    SET estado = 'INACTIVO', fecha_baja = GETDATE()
+    WHERE idespecialidad = @idespecialidad
+END
+GO
+
+-- Reactivar (por si se vuelve a ofrecer)
+CREATE PROCEDURE sp_especialidad_reactivar
+    @idespecialidad VARCHAR(10)
+AS
+BEGIN
+    UPDATE especialidades
+    SET estado = 'ACTIVO', fecha_baja = NULL
+    WHERE idespecialidad = @idespecialidad
+END
+GO
+
+CREATE PROCEDURE sp_especialidad_listar_por_estado
+    @estado VARCHAR(10)
+AS
+BEGIN
+    SELECT * FROM especialidades WHERE estado = @estado ORDER BY nombre
+END
+GO
+
+-- Especialidades registradas en un rango de fechas
+CREATE PROCEDURE sp_especialidad_listar_por_fecha
+    @desde DATETIME,
+    @hasta DATETIME
+AS
+BEGIN
+    SELECT * FROM especialidades
+    WHERE fecha_registro BETWEEN @desde AND @hasta
+    ORDER BY fecha_registro DESC
+END
+GO
+
+
+-- =========================================================
+-- 5.2 MEDICOS - baja logica y filtros
+-- =========================================================
+
+-- Dar de baja (despedir)
+CREATE PROCEDURE sp_medico_dar_baja
+    @idmedico VARCHAR(10)
+AS
+BEGIN
+    UPDATE medicos
+    SET estado = 'INACTIVO', fecha_baja = GETDATE()
+    WHERE idmedico = @idmedico
+END
+GO
+
+-- Reactivar (recontratar)
+CREATE PROCEDURE sp_medico_reactivar
+    @idmedico VARCHAR(10)
+AS
+BEGIN
+    UPDATE medicos
+    SET estado = 'ACTIVO', fecha_baja = NULL
+    WHERE idmedico = @idmedico
+END
+GO
+
+CREATE PROCEDURE sp_medico_listar_por_estado
+    @estado VARCHAR(10)
+AS
+BEGIN
+    SELECT * FROM medicos WHERE estado = @estado ORDER BY nombre
+END
+GO
+
+-- Medicos contratados en un rango de fechas
+CREATE PROCEDURE sp_medico_listar_por_fecha
+    @desde DATETIME,
+    @hasta DATETIME
+AS
+BEGIN
+    SELECT * FROM medicos
+    WHERE fecha_registro BETWEEN @desde AND @hasta
+    ORDER BY fecha_registro DESC
+END
+GO
+
+
+-- =========================================================
+-- 5.3 PACIENTES - baja logica y filtros
+-- =========================================================
+
+-- Dar de baja (ej: paciente que ya no atiende la clinica)
+CREATE PROCEDURE sp_paciente_dar_baja
+    @idpaciente VARCHAR(10)
+AS
+BEGIN
+    UPDATE pacientes
+    SET estado = 'INACTIVO', fecha_baja = GETDATE()
+    WHERE idpaciente = @idpaciente
+END
+GO
+
+CREATE PROCEDURE sp_paciente_reactivar
+    @idpaciente VARCHAR(10)
+AS
+BEGIN
+    UPDATE pacientes
+    SET estado = 'ACTIVO', fecha_baja = NULL
+    WHERE idpaciente = @idpaciente
+END
+GO
+
+CREATE PROCEDURE sp_paciente_listar_por_estado
+    @estado VARCHAR(10)
+AS
+BEGIN
+    SELECT * FROM pacientes WHERE estado = @estado ORDER BY nombre
+END
+GO
+
+-- Pacientes dados de alta en un rango de fechas
+CREATE PROCEDURE sp_paciente_listar_por_fecha
+    @desde DATETIME,
+    @hasta DATETIME
+AS
+BEGIN
+    SELECT * FROM pacientes
+    WHERE fecha_registro BETWEEN @desde AND @hasta
+    ORDER BY fecha_registro DESC
+END
+GO
+
+
+-- =========================================================
+-- 5.4 SEDES - baja logica y filtros
+-- =========================================================
+
+-- Dar de baja (cerrada / bancarrota)
+CREATE PROCEDURE sp_sede_dar_baja
+    @idsede VARCHAR(10)
+AS
+BEGIN
+    UPDATE sedes
+    SET estado = 'INACTIVO', fecha_baja = GETDATE()
+    WHERE idsede = @idsede
+END
+GO
+
+-- Reactivar (reapertura)
+CREATE PROCEDURE sp_sede_reactivar
+    @idsede VARCHAR(10)
+AS
+BEGIN
+    UPDATE sedes
+    SET estado = 'ACTIVO', fecha_baja = NULL
+    WHERE idsede = @idsede
+END
+GO
+
+CREATE PROCEDURE sp_sede_listar_por_estado
+    @estado VARCHAR(10)
+AS
+BEGIN
+    SELECT * FROM sedes WHERE estado = @estado ORDER BY nombre
+END
+GO
+
+-- Sedes abiertas en un rango de fechas
+CREATE PROCEDURE sp_sede_listar_por_fecha
+    @desde DATETIME,
+    @hasta DATETIME
+AS
+BEGIN
+    SELECT * FROM sedes
+    WHERE fecha_registro BETWEEN @desde AND @hasta
+    ORDER BY fecha_registro DESC
+END
 GO
 
 -- =========================================================
